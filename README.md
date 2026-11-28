@@ -110,9 +110,3 @@ PORTFOLIO/
 ## 🌐 Live site
 
 This repo powers [samadshaikh.dev](https://www.samadshaikh.dev/) — my portfolio and freelance services: [Website Development in Mumbai — from ₹19,999](https://www.samadshaikh.dev/services/website-development-mumbai) · [Business Software in Mumbai — from ₹39,999](https://www.samadshaikh.dev/services/business-software-mumbai) · [AI Automation in Mumbai](https://www.samadshaikh.dev/services/ai-automation-mumbai)
-
----
-
-## 🌐 Live site
-
-This repo powers [samadshaikh.dev](https://www.samadshaikh.dev/) — my portfolio and freelance services: [Website Development in Mumbai — from ₹19,999](https://www.samadshaikh.dev/services/website-development-mumbai) · [Business Software in Mumbai — from ₹39,999](https://www.samadshaikh.dev/services/business-software-mumbai) · [AI Automation in Mumbai](https://www.samadshaikh.dev/services/ai-automation-mumbai)
