@@ -223,6 +223,8 @@ export default function Footer({ setActiveTab }: FooterProps) {
               {[
                 { name: "GitHub", url: "https://github.com/The-Syntax-Slayer" },
                 { name: "LinkedIn", url: "https://linkedin.com/in/samad-ai" },
+                { name: "Instagram", url: "https://www.instagram.com/x0.sammmm/" },
+                { name: "about.me", url: "https://about.me/samad_shaikh" },
                 { name: "Resume", url: "https://samadshaikh.me" },
                 { name: "Wikidata", url: "https://www.wikidata.org/wiki/Q140129387" },
                 { name: "Email", url: `mailto:${email}` },
