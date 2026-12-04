@@ -99,72 +99,54 @@ export default function AIAssistant() {
     setInputVal("");
     setIsTyping(true);
 
-    const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-
-    if (apiKey) {
-      try {
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
+    // The Gemini key stays server-side now: the browser calls /api/chat,
+    // which forwards to Google with the key in a header. No key ships
+    // in the public JS bundle anymore.
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          contents: [
+            ...messages
+              .filter((m) => m.id !== "welcome")
+              .map((m) => ({
+                role: m.sender === "bot" ? "model" : "user",
+                parts: [{ text: m.text }],
+              })),
+            {
+              role: "user",
+              parts: [{ text: queryText }],
             },
-            body: JSON.stringify({
-              contents: [
-                ...messages
-                  .filter((m) => m.id !== "welcome")
-                  .map((m) => ({
-                    role: m.sender === "bot" ? "model" : "user",
-                    parts: [{ text: m.text }],
-                  })),
-                {
-                  role: "user",
-                  parts: [{ text: queryText }],
-                },
-              ],
-              systemInstruction: {
-                parts: [
-                  {
-                    text: `You are SyntaxAgent, Samad's AI Assistant on his developer portfolio. Answer questions briefly (1-3 sentences) and professionally in first-person as Samad's representative.
-Here is your professional context:
-- Name: Samad Shaikh
-- Role: Software Engineer & AI Specialist (Mumbai, India)
-- Core stack: React 19, Next.js, TypeScript, Tailwind CSS v4, Python, FastAPI, Asyncio, Tornado, PostgreSQL, AWS, Docker, AppSec.
-- Focus: Building SaaS platforms and integrating Generative AI & agentic LLM workflows.
-- Projects:
-  1. MockMate AI: AI mock interviews & resume feedback platform.
-  2. Planora: Social media content scheduler and pipeline planner.
-  3. WebLens: Website performance, SEO & quality validator.
-  4. LegalEase: AI legal language simplification SaaS.
-  5. ClientSync: CRM project workflow console.
-  6. SmartMeet: AI meeting summarizer and task planner.
-- Contact: Email (contact@samadshaikh.dev), GitHub (github.com/The-Syntax-Slayer), LinkedIn (linkedin.com/in/samad-ai).
-- Availability: Open for freelance projects, AI integration consulting, and full-time software engineering roles.`,
-                  },
-                ],
-              },
-            }),
-          }
-        );
+          ],
+        }),
+      });
 
-        const data = await response.json();
-        const botText = data.candidates?.[0]?.content?.parts?.[0]?.text || 
-          "I experienced an issue fetching that response. Please write to Samad at contact@samadshaikh.dev!";
-
-        setIsTyping(false);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: Math.random().toString(),
-            sender: "bot",
-            text: botText,
-          },
-        ]);
-        return;
-      } catch (err) {
-        console.error("Gemini API call failed, falling back to local NLP:", err);
+      if (!response.ok) {
+        throw new Error(`Assistant request failed: ${response.status}`);
       }
+
+      const data = await response.json();
+      const botText = typeof data.text === "string" ? data.text : "";
+
+      if (!botText) {
+        throw new Error("Assistant returned an empty response");
+      }
+
+      setIsTyping(false);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Math.random().toString(),
+          sender: "bot",
+          text: botText,
+        },
+      ]);
+      return;
+    } catch (err) {
+      console.error("Assistant request failed, falling back to local NLP:", err);
     }
 
     // Fallback local NLP query matching
